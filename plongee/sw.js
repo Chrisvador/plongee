@@ -1,5 +1,5 @@
 // Mode hors ligne : l'app est gardée en cache, la météo et les polices aussi.
-const V = 'plongee-v4';
+const V = 'plongee-v5';
 const SHELL = ['./', 'index.html', 'cloud.js', 'extras.js', 'supabase.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

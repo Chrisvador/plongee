@@ -654,6 +654,9 @@ function noFly(v) {
     return { etape: before.lieu, vol: f, lim, lastDay: lastDay.toISOString().slice(0, 10), guess: !f.heure }; }).filter(Boolean);
 }
 let vSel = lsG('cp-voy');
+{ // lien direct depuis Mon organiseur : …/plongee/#voyage=<id>
+  const hv = (location.hash.match(/^#voyage=(.+)$/) || [])[1];
+  if (hv && !PUBLIC) { vSel = decodeURIComponent(hv); lsS('cp-voy', vSel); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => views.querySelector('[data-v="voyages"]').click(), 0); } }
 const today = () => new Date().toISOString().slice(0, 10);
 const vDeb = v => [...(v.etapes || []).map(e => e.du), ...(v.vols || []).map(f => f.date)].filter(Boolean).sort()[0] || '';
 const vFin = v => [...(v.etapes || []).map(e => e.au), ...(v.vols || []).map(f => f.date)].filter(Boolean).sort().at(-1) || '';
@@ -693,7 +696,7 @@ function renderVoy() { voyPending = false;
   const items = [...(v.etapes || []).map((e, ei) => ({ k: 'e', date: e.du, e, ei })), ...(v.vols || []).map(f => ({ k: 'v', date: f.date, f }))].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.k === 'v' ? -1 : 1));
   const ds = vDives(v);
   const head = `<div class="card"><div class="listhead"><div><span class="cp-k">${deb ? (passe ? 'Terminé' : j > 0 ? 'Dans ' + j + ' jours' : 'En cours') + ' · ' + fDate(deb, { day: 'numeric', month: 'long' }) + ' → ' + fDate(fin) : 'Dates à définir'}${v.zone ? ' · ' + esc(zNom(v.zone)) : ''}</span><h3>${esc(v.nom)}</h3></div>
-      ${R ? '' : `<button class="btn" type="button" id="cpVEd">${vEdit ? 'Terminer' : 'Modifier'}</button>`}</div>
+      <div class="row"><a class="btn" href="https://chrisvador.github.io/organiseur/#plongee=${encodeURIComponent(v.id)}" target="_blank" rel="noopener" title="Préparatifs, bagages et achats dans Mon organiseur">🧳 Organiseur</a>${R ? '' : `<button class="btn" type="button" id="cpVEd">${vEdit ? 'Terminer' : 'Modifier'}</button>`}</div></div>
       ${v.aVerifier && !passe ? '<div class="cp-warn a" style="margin-top:10px"><b>Dates et vols à vérifier</b><span>Étapes reconstituées d\'après le projet : corrigez-les avec « Modifier », ajoutez les heures de vol pour un calcul précis.</span></div>' : ''}
       <div id="cpVBody" style="margin-top:8px"></div></div>`;
   const photos = `<div class="card cp-sec" style="gap:8px"><span class="cp-k">Photos du voyage${(v.photos || []).length ? ' · ' + v.photos.length : ''}</span><div class="cp-ph" id="cpVPh"></div><p class="cp-note" id="cpVPhMsg" role="status"></p></div>`;
